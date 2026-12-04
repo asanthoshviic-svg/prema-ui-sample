@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Why Developers Use Portable AI Memory — Prema Vault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-canvas: #09090b;
+      --bg-card: #111114;
+      --bg-surface: #16161a;
+      --bg-pill: #18181b;
+      --border-subtle: #27272a;
+      --border-hover: #3f3f46;
+      --text-primary: #fafafa;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent-green: #10b981;
+      --accent-green-soft: rgba(16, 185, 129, 0.12);
+      --accent-green-border: rgba(16, 185, 129, 0.28);
+      --font-main: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    code {
+      font-family: var(--font-main);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.05) 0%, transparent 55%),
+        radial-gradient(circle at 50% 100%, rgba(255, 255, 255, 0.02) 0%, transparent 50%);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 880px;
+      min-width: 0;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Top Header Bar */
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border-subtle);
+      background-color: rgba(9, 9, 11, 0.45);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-name {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .badge-mcp {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-pill);
+      font-family: var(--font-main);
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: 0.03em;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--accent-green);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.65);
+      flex-shrink: 0;
+    }
+
+    .clients-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .client-pill {
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-canvas);
+      font-family: var(--font-main);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    /* Hero Section */
+    .card-hero {
+      padding: 32px 24px 24px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      margin-bottom: 14px;
+      border-radius: 999px;
+      border: 1px solid var(--accent-green-border);
+      background-color: var(--accent-green-soft);
+      font-family: var(--font-main);
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: #6ee7b7;
+      letter-spacing: 0.03em;
+    }
+
+    h1 {
+      font-size: clamp(1.55rem, 3.2vw, 2.1rem);
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      max-width: 64ch;
+      line-height: 1.6;
+    }
+
+    /* Feature Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      padding: 24px;
+    }
+
+    .feature-item {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+      min-width: 0;
+    }
+
+    .feature-item:hover {
+      border-color: var(--border-hover);
+      background-color: #19191e;
+    }
+
+    .feature-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .feature-icon-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .feature-tag {
+      font-family: var(--font-main);
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-canvas);
+      letter-spacing: 0.03em;
+    }
+
+    .feature-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .feature-desc {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.58;
+    }
+
+    .feature-meta {
+      margin-top: auto;
+      padding-top: 6px;
+      font-family: var(--font-main);
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+    }
+
+    /* Pipeline Preview Strip */
+    .pipeline-wrap {
+      padding: 0 24px 24px;
+    }
+
+    .pipeline-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-canvas);
+      font-family: var(--font-main);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      overflow-wrap: anywhere;
+    }
+
+    .pipeline-label {
+      color: var(--accent-green);
+      font-weight: 600;
+    }
+
+    .pipeline-arrow {
+      color: var(--text-muted);
+    }
+
+    .pipeline-node {
+      color: var(--text-primary);
+    }
+
+    /* Footer */
+    .card-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 24px;
+      border-top: 1px solid var(--border-subtle);
+      background-color: rgba(9, 9, 11, 0.55);
+    }
+
+    .footer-note {
+      font-family: var(--font-main);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .cta-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid #fafafa;
+      background-color: #fafafa;
+      color: #09090b;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .cta-link:hover {
+      background-color: #e4e4e7;
+    }
+
+    .cta-link:focus-visible {
+      outline: 2px solid var(--accent-green);
+      outline-offset: 2px;
+    }
+
+    /* Tablet */
+    @media (max-width: 768px) {
+      body {
+        padding: 20px 14px;
+        align-items: flex-start;
+      }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+        padding: 18px;
+        gap: 12px;
+      }
+
+      .card-header,
+      .card-hero,
+      .card-footer {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+
+      .pipeline-wrap {
+        padding: 0 18px 18px;
+      }
+    }
+
+    /* Mobile */
+    @media (max-width: 480px) {
+      body {
+        padding: 14px 12px;
+      }
+
+      .card {
+        border-radius: 12px;
+      }
+
+      .card-hero {
+        padding-top: 22px;
+        padding-bottom: 18px;
+      }
+
+      .subtitle {
+        font-size: 0.89rem;
+      }
+
+      .feature-item {
+        padding: 15px;
+      }
+
+      .card-footer {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .cta-link {
+        justify-content: center;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="card" aria-labelledby="card-title">
+      <header class="card-header">
+        <div class="brand">
+          <span class="brand-name">Prema Vault</span>
+          <span class="badge-mcp">
+            <span class="status-dot" aria-hidden="true"></span>
+            MCP READY
+          </span>
+        </div>
+
+        <div class="clients-strip" aria-label="Supported AI clients">
+          <span class="client-pill">ChatGPT</span>
+          <span class="client-pill">Claude</span>
+          <span class="client-pill">Cursor</span>
+          <span class="client-pill">Gemini</span>
+        </div>
+      </header>
+
+      <div class="card-hero">
+        <div class="eyebrow">
+          <span class="status-dot" aria-hidden="true"></span>
+          PORTABLE AI MEMORY LAYER
+        </div>
+        <h1 id="card-title">Why Developers Use Portable AI Memory</h1>
+        <p class="subtitle">
+          Keep your architecture decisions, stack constraints, and debugging context synced across
+          ChatGPT, Claude, Cursor, and Gemini—secured with in-flight redaction and plain-text Markdown ownership.
+        </p>
+      </div>
+
+      <div class="features-grid">
+        <article class="feature-item">
+          <div class="feature-top">
+            <div class="feature-icon-wrap" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 2l4 4-4 4" />
+                <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
+                <path d="M7 22l-4-4 4-4" />
+                <path d="M21 13v1a4 4 0 0 1-4 4H3" />
+              </svg>
+            </div>
+            <span class="feature-tag">01 // CONTINUITY</span>
+          </div>
+          <h2 class="feature-title">Cross-Client Context Continuity</h2>
+          <p class="feature-desc">
+            Stop re-explaining your repo layout, coding standards, and trade-offs whenever you switch tools.
+            Recall the same verified memory across ChatGPT, Claude, Cursor, and Gemini.
+          </p>
+          <div class="feature-meta">context.sync → chat · ide · cli</div>
+        </article>
+
+        <article class="feature-item">
+          <div class="feature-top">
+            <div class="feature-icon-wrap" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 18 22 12 16 6" />
+                <polyline points="8 6 2 12 8 18" />
+              </svg>
+            </div>
+            <span class="feature-tag">02 // MCP + IDE</span>
+          </div>
+          <h2 class="feature-title">Native MCP &amp; IDE Integration</h2>
+          <p class="feature-desc">
+            Expose your vault directly to Cursor, Claude Desktop, and agentic workflows via Model Context Protocol.
+            Models query relevant memory slices on demand—no manual prompt pasting.
+          </p>
+          <div class="feature-meta">mcp://prema-vault/query</div>
+        </article>
+
+        <article class="feature-item">
+          <div class="feature-top">
+            <div class="feature-icon-wrap" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="M9 12l2 2 4-4" />
+              </svg>
+            </div>
+            <span class="feature-tag">03 // REDACTION</span>
+          </div>
+          <h2 class="feature-title">In-Flight Secret Redaction</h2>
+          <p class="feature-desc">
+            Automatically strip API keys, bearer tokens, connection strings, and PII in transit before memory
+            entries are persisted or injected into external LLM context windows.
+          </p>
+          <div class="feature-meta">filter: [API_KEY, JWT, PII] → [REDACTED]</div>
+        </article>
+
+        <article class="feature-item">
+          <div class="feature-top">
+            <div class="feature-icon-wrap" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="8" y1="13" x2="16" y2="13" />
+                <line x1="8" y1="17" x2="13" y2="17" />
+              </svg>
+            </div>
+            <span class="feature-tag">04 // PORTABILITY</span>
+          </div>
+          <h2 class="feature-title">Clean Markdown Export</h2>
+          <p class="feature-desc">
+            Own your memory with one-click export to structured, human-readable <code>.md</code> files.
+            Commit snapshots to Git, grep locally, or migrate anytime with zero vendor lock-in.
+          </p>
+          <div class="feature-meta">prema export --format markdown &gt; vault.md</div>
+        </article>
+      </div>
+
+      <div class="pipeline-wrap">
+        <div class="pipeline-bar" aria-label="Memory flow summary">
+          <span class="pipeline-label">$ vault</span>
+          <span class="pipeline-arrow">→</span>
+          <span class="pipeline-node">in-flight redact</span>
+          <span class="pipeline-arrow">→</span>
+          <span class="pipeline-node">mcp://cursor · claude · chatgpt · gemini</span>
+          <span class="pipeline-arrow">→</span>
+          <span class="pipeline-node">export/*.md</span>
+        </div>
+      </div>
+
+      <footer class="card-footer">
+        <span class="footer-note">premaailabs.tech · Zero lock-in portable memory</span>
+        <a
+          class="cta-link"
+          href="https://premaailabs.tech/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>Explore Prema Vault</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>
